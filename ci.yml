@@ -7,11 +7,11 @@
 #   scala: sbtscala/scala-sbt:eclipse-temurin-25.0.5_8_1.13.1_3.10.1
 
 variables:
-  AP_SCRIPTS: "https://raw.githubusercontent.com/actionplatform/ci-scripts/v1"
+  AP_SCRIPTS: "https://github.com/actionplatform/ci-scripts/archive/refs/tags/v1.tar.gz"
 
 .ap-scripts:
   before_script:
-    - command -v curl >/dev/null || { if command -v apk >/dev/null; then apk add --no-cache -q curl; else apt-get update -qq && apt-get install -y -qq curl; fi; }; mkdir -p .ap && for s in lib setup check release publish conventional-commit gitflow gitflow-pr; do curl -fsSL "$AP_SCRIPTS/$s.sh" -o ".ap/$s.sh"; done && chmod +x .ap/*.sh
+    - command -v curl >/dev/null || { if command -v apk >/dev/null; then apk add --no-cache -q curl; else apt-get update -qq && apt-get install -y -qq curl; fi; }; ap_tmp=$(mktemp -d) && curl -fsSL "$AP_SCRIPTS" | tar -xz -C "$ap_tmp" --strip-components=1 && mkdir -p .ap && cp "$ap_tmp"/*.sh .ap/
 
 .ap-check:
   extends: .ap-scripts
