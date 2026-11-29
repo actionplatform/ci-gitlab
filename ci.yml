@@ -11,7 +11,7 @@ variables:
 
 .ap-scripts:
   before_script:
-    - command -v curl >/dev/null || { if command -v apk >/dev/null; then apk add --no-cache -q curl; else apt-get update -qq && apt-get install -y -qq curl; fi; }; mkdir -p .ap && for s in lib setup check release conventional-commit gitflow gitflow-pr; do curl -fsSL "$AP_SCRIPTS/$s.sh" -o ".ap/$s.sh"; done && chmod +x .ap/*.sh
+    - command -v curl >/dev/null || { if command -v apk >/dev/null; then apk add --no-cache -q curl; else apt-get update -qq && apt-get install -y -qq curl; fi; }; mkdir -p .ap && for s in lib setup check release publish conventional-commit gitflow gitflow-pr; do curl -fsSL "$AP_SCRIPTS/$s.sh" -o ".ap/$s.sh"; done && chmod +x .ap/*.sh
 
 .ap-check:
   extends: .ap-scripts
@@ -46,3 +46,15 @@ variables:
   script:
     - git remote set-url origin "https://oauth2:${CI_PUSH_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
     - AP_TAG="$CI_COMMIT_TAG" AP_BRANCH="$CI_DEFAULT_BRANCH" .ap/release.sh
+
+.ap-publish:
+  extends: .ap-scripts
+  stage: deploy
+  rules:
+    - if: $AP_VERSION && $AP_REGISTRY
+  id_tokens:
+    PYPI_ID_TOKEN:
+      aud: pypi
+  script:
+    - .ap/setup.sh
+    - .ap/publish.sh
