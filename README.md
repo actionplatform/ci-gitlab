@@ -42,6 +42,14 @@ Images per language (each runs setup and check in the `Test` workflow):
 | `.ap-conventional-commit` | Conventional Commits on merge requests |
 | `.ap-gitflow` | branch name and merge target follow git-flow |
 | `.ap-release` | version bump on `vX.Y.Z` tags (needs `CI_PUSH_TOKEN`) |
+| `.ap-publish` | build + publish a library for the registry, on a pipeline run with `AP_VERSION` and `AP_REGISTRY` |
+
+`.ap-publish` runs ci-scripts `publish.sh`. PyPI uses trusted publishing through the job's `PYPI_ID_TOKEN` (`aud: pypi`) unless `PYPI_TOKEN` is set; other registries read their CI/CD variable: `NODE_AUTH_TOKEN`, `CARGO_REGISTRY_TOKEN`, `GEM_HOST_API_KEY`, `NUGET_API_KEY`, `HEX_API_KEY`, the sbt-ci-release `SONATYPE_*` / `PGP_*`, or the build's own Maven / Gradle settings. Swift has no registry; go and php need no upload.
+
+```yaml
+publish:
+  extends: .ap-publish
+```
 
 The platform requires the checks `gitflow` and `conventional-commit` on merge requests into `main`, `master` and `develop`, so name the jobs exactly that.
 
